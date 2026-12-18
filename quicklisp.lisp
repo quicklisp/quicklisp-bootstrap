@@ -49,6 +49,7 @@
            #:genera
            #:gcl
            #:lispworks
+	   #:miser
 	   #:mkcl
            #:scl
            #:sbcl))
@@ -361,6 +362,18 @@
                   #:socket-connect
                   #:socket-make-stream))
 
+;;; Miser
+
+(define-implementation-package :miser #:qlqs-miser
+  (:class miser)
+  (:documentation
+   "Miser - https://github.com/coalton-lang/miser")
+  (:prep
+   (require "miser-socket"))
+  (:reexport-from #:miser-socket
+                  #:tcp-connect
+                  #:socket-stream))
+
 ;;;
 ;;; Utility function
 ;;;
@@ -477,6 +490,9 @@
                                    :input t
                                    :output t
                                    :buffering :full)))
+  (:implementation miser
+    (qlqs-miser:socket-stream
+     (qlqs-miser:tcp-connect host port :element-type '(unsigned-byte 8))))
   (:implementation sbcl
     (let* ((endpoint (qlqs-sbcl:host-ent-address
                       (qlqs-sbcl:get-host-by-name host)))
